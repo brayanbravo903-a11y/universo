@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galaxia 2027 — Nuestro Universo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030107;
+      font-family: "Quicksand", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff;
+      touch-action: none;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    /* Portada */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: radial-gradient(circle at 50% 42%, rgba(88, 18, 62, 0.88), rgba(3, 1, 7, 0.98) 74%);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    .intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-box {
+      width: 100%;
+      max-width: 368px;
+      padding: 34px 24px 30px;
+      border-radius: 28px;
+      text-align: center;
+      background: linear-gradient(165deg, rgba(28, 8, 28, 0.9), rgba(9, 3, 14, 0.96));
+      border: 1px solid rgba(255, 185, 224, 0.34);
+      box-shadow: 0 0 70px rgba(236, 72, 153, 0.25);
+      backdrop-filter: blur(12px);
+    }
+    .intro h1 {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(2.6rem, 10vw, 3.6rem);
+      line-height: 1.05;
+      color: #fff2f8;
+      text-shadow: 0 0 22px rgba(255, 105, 170, 0.8);
+      margin-bottom: 10px;
+    }
+    .intro-sub {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #fbcfe8;
+      margin-bottom: 18px;
+    }
+    .intro-heart {
+      font-size: 2.2rem;
+      color: #ff69b4;
+      text-shadow: 0 0 26px rgba(255, 105, 180, 0.95);
+      margin-bottom: 22px;
+      animation: pulseHeart 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .enter-btn {
+      background: linear-gradient(135deg, #f43f8e, #be185d);
+      border: 1px solid rgba(255, 225, 240, 0.62);
+      color: #fff;
+      font-family: "Quicksand", sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      padding: 12px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(244, 63, 142, 0.55);
+    }
+    .enter-btn:active { transform: scale(0.96); }
+
+    /* HUD */
+    .hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .tag {
+      font-size: 0.72rem;
+      color: #ffe8f4;
+      background: rgba(18, 6, 22, 0.72);
+      border: 1px solid rgba(255, 185, 224, 0.3);
+      border-radius: 999px;
+      padding: 6px 12px;
+      backdrop-filter: blur(8px);
+    }
+    .actions { display: flex; gap: 8px; pointer-events: auto; }
+    .btn-pill {
+      background: rgba(236, 72, 153, 0.24);
+      border: 1px solid rgba(255, 205, 232, 0.48);
+      color: #fff5fa;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .btn-pill:active { transform: scale(0.96); }
+
+    /* Modal de cartas románticas */
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 1, 9, 0.7);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .story-modal.open { opacity: 1; visibility: visible; }
+    .story-card {
+      width: 100%;
+      max-width: 350px;
+      padding: 22px 20px 18px;
+      border-radius: 24px;
+      text-align: center;
+      background: linear-gradient(170deg, rgba(48, 14, 38, 0.96), rgba(12, 4, 16, 0.98));
+      border: 1px solid rgba(255, 188, 224, 0.38);
+      box-shadow: 0 0 55px rgba(244, 63, 142, 0.32);
+    }
+    .story-art {
+      width: 100%;
+      height: 138px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 115, 180, 0.28), rgba(18, 5, 22, 0.92));
+      border: 1px solid rgba(255, 205, 230, 0.22);
+    }
+    .story-art .glyph {
+      font-size: 2.8rem;
+      line-height: 1.1;
+      text-shadow: 0 0 18px rgba(255, 120, 185, 0.75);
+    }
+    .story-art .year {
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      color: #fbcfe8;
+      margin-top: 6px;
+    }
+    .story-title {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.3rem;
+      line-height: 1.05;
+      color: #fff2f8;
+      text-shadow: 0 0 14px rgba(255, 115, 175, 0.65);
+      margin-bottom: 8px;
+    }
+    .story-text {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #ffe8f3;
+      margin-bottom: 18px;
+    }
+    .story-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .nav-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 200, 228, 0.48);
+      background: rgba(236, 72, 153, 0.25);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .story-dots { display: flex; gap: 6px; }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .dot.active { background: #ff69b4; width: 18px; }
+  </style>
+</head>
+<body>
+  <div class="intro" id="intro">
+    <div class="intro-box">
+      <h1>Una Galaxia de Amor</h1>
+      <p class="intro-sub">Empezar un 2027 juntos</p>
+      <div class="intro-heart">♥</div>
+      <button class="enter-btn" id="enterBtn">ENTRAR A NUESTRO UNIVERSO</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <span class="tag">2027 · Arrastra para girar</span>
+    <div class="actions">
+      <button class="btn-pill" id="storyBtn">Cartas</button>
+      <button class="btn-pill" id="centerBtn">Centrar</button>
+    </div>
+  </div>
+
+  <canvas id="c"></canvas>
+
+  <div class="story-modal" id="storyModal">
+    <div class="story-card">
+      <div class="story-art" id="storyArt"></div>
+      <div class="story-title" id="storyTitle"></div>
+      <p class="story-text" id="storyText"></p>
+      <div class="story-nav">
+        <button class="nav-arrow" id="prevStory">‹</button>
+        <div class="story-dots" id="storyDots"></div>
+        <button class="nav-arrow" id="nextStory">›</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.165.0/build/three.module.js";
+
+    const canvas = document.getElementById("c");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040109, 0.026);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.position.set(0, 4.9, 12.6);
+
+    function makeRadialTex(c0, c1, c2) {
+      const s = 128;
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = s;
+      const g = cv.getContext("2d");
+      const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      grad.addColorStop(0, c0);
+      grad.addColorStop(0.38, c1);
+      grad.addColorStop(1, c2);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, s, s);
+      return new THREE.CanvasTexture(cv);
+    }
+
+    function makeHeartTex() {
+      const s = 128;
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = s;
+      const c = cv.getContext("2d");
+      c.save();
+      c.translate(s / 2, s / 2 + 8);
+      c.shadowColor = "rgba(255, 80, 165, 0.95)";
+      c.shadowBlur = 18;
+      c.beginPath();
+      c.moveTo(0, 26);
+      c.bezierCurveTo(-48, -6, -38, -48, 0, -18);
+      c.bezierCurveTo(38, -48, 48, -6, 0, 26);
+      c.closePath();
+      const grad = c.createRadialGradient(0, -12, 2, 0, 4, 42);
+      grad.addColorStop(0, "#fff2f8");
+      grad.addColorStop(0.45, "#ff5ca8");
+      grad.addColorStop(1, "#be185d");
+      c.fillStyle = grad;
+      c.fill();
+      c.restore();
+      return new THREE.CanvasTexture(cv);
+    }
+
+    function makeLabelSprite(text) {
+      const cv = document.createElement("canvas");
+      cv.width = 640;
+      cv.height = 128;
+      const g = cv.getContext("2d");
+      g.font = "700 32px Quicksand, sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.shadowColor = "rgba(255, 80, 165, 0.95)";
+      g.shadowBlur = 18;
+      g.fillStyle = "#ffeaf4";
+      g.fillText(text, 320, 64);
+      const tex = new THREE.CanvasTexture(cv);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      sp.scale.set(5.4, 1.08, 1);
+      return sp;
+    }
+
+    const starTex = makeRadialTex("rgba(255,255,255,1)", "rgba(255,120,190,0.68)", "rgba(255,120,190,0)");
+    const nebTex = makeRadialTex("rgba(244,63,142,0.24)", "rgba(126,34,206,0.12)", "rgba(0,0,0,0)");
+    const holeTex = makeRadialTex("rgba(0,0,0,1)", "rgba(20,4,18,0.94)", "rgba(255,60,150,0)");
+    const heartSpriteTex = makeHeartTex();
+
+    const world = new THREE.Group();
+    scene.add(world);
+
+    // 1. Halo de acreción y núcleo oscuro
+    const accretionRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.18, 2.35, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0xff69b4,
+        transparent: true,
+        opacity: 0.24,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    accretionRing.rotation.x = -Math.PI / 2;
+    accretionRing.position.y = 0.02;
+    world.add(accretionRing);
+
+    const hole = new THREE.Mesh(
+      new THREE.CircleGeometry(1.35, 64),
+      new THREE.MeshBasicMaterial({ map: holeTex, transparent: true, depthWrite: false })
+    );
+    hole.rotation.x = -Math.PI / 2;
+    hole.position.y = 0.04;
+    world.add(hole);
+
+    // 2. Nebulosa suave en el disco
+    const nCount = 120;
+    const nPos = new Float32Array(nCount * 3);
+    const nCol = new Float32Array(nCount * 3);
+    for (let i = 0; i < nCount; i++) {
+      const r = 1.6 + Math.random() * 8.2;
+      const a = Math.random() * Math.PI * 2;
+      nPos[i * 3] = Math.cos(a) * r;
+      nPos[i * 3 + 1] = (Math.random() - 0.5) * 0.45;
+      nPos[i * 3 + 2] = Math.sin(a) * r;
+      const col = new THREE.Color().setHSL(0.87 + Math.random() * 0.13, 0.88, 0.55);
+      nCol[i * 3] = col.r; nCol[i * 3 + 1] = col.g; nCol[i * 3 + 2] = col.b;
+    }
+    const nGeo = new THREE.BufferGeometry();
+    nGeo.setAttribute("position", new THREE.BufferAttribute(nPos, 3));
+    nGeo.setAttribute("color", new THREE.BufferAttribute(nCol, 3));
+    world.add(new THREE.Points(nGeo, new THREE.PointsMaterial({
+      size: 4.2,
+      map: nebTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    })));
+
+    // 3. Brazos espirales densos de estrellas
+    const gCount = 16000;
+    const gPos = new Float32Array(gCount * 3);
+    const gCol = new Float32Array(gCount * 3);
+    const cCore = new THREE.Color("#fff3f9");
+    const cMid = new THREE.Color("#ff4fa3");
+    const cEdge = new THREE.Color("#7c3aed");
+
+    for (let i = 0; i < gCount; i++) {
+      const r = 1.35 + Math.pow(Math.random(), 0.7) * 9.6;
+      const arm = (i % 4) * (Math.PI / 2);
+      const spin = r * 0.92;
+      const jitter = (Math.random() - 0.5) * (0.35 + r * 0.15);
+      const a = arm + spin + jitter * 0.12;
+
+      gPos[i * 3] = Math.cos(a) * r;
+      gPos[i * 3 + 1] = (Math.random() - 0.5) * (0.24 + (1 - r / 12) * 0.42);
+      gPos[i * 3 + 2] = Math.sin(a) * r;
+
+      const col = cCore.clone().lerp(cMid, Math.min(1, (r - 1.3) / 4.2)).lerp(cEdge, Math.max(0, (r - 5.4) / 6.0));
+      gCol[i * 3] = col.r; gCol[i * 3 + 1] = col.g; gCol[i * 3 + 2] = col.b;
+    }
+    const gGeo = new THREE.BufferGeometry();
+    gGeo.setAttribute("position", new THREE.BufferAttribute(gPos, 3));
+    gGeo.setAttribute("color", new THREE.BufferAttribute(gCol, 3));
+    world.add(new THREE.Points(gGeo, new THREE.PointsMaterial({
+      size: 0.145,
+      map: starTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.96,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    })));
+
+    // 4. Corazón 3D de partículas flotando arriba (con halo)
+    const heartGroup = new THREE.Group();
+    heartGroup.position.set(0, 3.25, 0);
+    scene.add(heartGroup);
+
+    const hCount = 4200;
+    const hPos = new Float32Array(hCount * 3);
+    for (let i = 0; i < hCount; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      const sc = 0.115 * (0.65 + Math.random() * 0.35);
+      const hz = (Math.random() - 0.5) * 1.15;
+      hPos[i * 3] = hx * sc;
+      hPos[i * 3 + 1] = hy * sc;
+      hPos[i * 3 + 2] = hz;
+    }
+    heartGroup.add(new THREE.Points(
+      new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(hPos, 3)),
+      new THREE.PointsMaterial({
+        size: 0.15,
+        map: starTex,
+        color: 0xff69b4,
+        transparent: true,
+        opacity: 0.98,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    ));
+
+    // 5. Mini corazones orbitando
+    const miniHearts = [];
+    for (let i = 0; i < 20; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: heartSpriteTex,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      const sc = 0.45 + (i % 3) * 0.18;
+      sp.scale.set(sc, sc, 1);
+      scene.add(sp);
+      miniHearts.push({
+        sp,
+        angle: (i / 20) * Math.PI * 2,
+        rad: 3.4 + (i % 4) * 1.55,
+        y: 0.4 + (i % 5) * 0.52,
+        speed: 0.32 + (i % 3) * 0.1
+      });
+    }
+
+    // 6. Frases orbitales (2027 juntos)
+    const LABELS = [
+      "EMPEZAR UN 2027 JUNTOS",
+      "MI AMOR ETERNO",
+      "ERES MAGIA",
+      "TE ADORO",
+      "SIEMPRE TÚ Y YO",
+      "NUEVO AÑO JUNTOS"
+    ];
+    const labelSprites = LABELS.map((txt, idx) => {
+      const sp = makeLabelSprite(txt);
+      world.add(sp);
+      return { sp, angle: (idx / LABELS.length) * Math.PI * 2, rad: 6.7 };
+    });
+
+    // 7. Cielo estrellado profundo
+    const skyPos = new Float32Array(3200 * 3);
+    for (let i = 0; i < 3200 * 3; i++) skyPos[i] = (Math.random() - 0.5) * 95;
+    const sky = new THREE.Points(
+      new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(skyPos, 3)),
+      new THREE.PointsMaterial({ size: 0.18, map: starTex, color: 0xffeef8, transparent: true, opacity: 0.72, depthWrite: false })
+    );
+    scene.add(sky);
+
+    // Interacción táctil / ratón
+    let rotY = 0, rotX = 0.24, dragging = false, px = 0, py = 0;
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      rotY += (e.clientX - px) * 0.006;
+      rotX = Math.max(-0.35, Math.min(0.95, rotX + (e.clientY - py) * 0.005));
+      px = e.clientX; py = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    document.getElementById("centerBtn").addEventListener("click", () => { rotY = 0; rotX = 0.24; });
+    document.getElementById("enterBtn").addEventListener("click", () => document.getElementById("intro").classList.add("hidden"));
+
+    // Cartas románticas
+    const STORIES = [
+      {
+        glyph: "♥ ✦",
+        year: "2027 · COMIENZO",
+        title: "Empezar un 2027 juntos",
+        text: "Que este 2027 nos encuentre tomados de la mano, riendo sin prisa y convirtiendo cada día en un recuerdo que brille para siempre."
+      },
+      {
+        glyph: "💌 🌙",
+        year: "2027 · PROMESA",
+        title: "Mi lugar favorito",
+        text: "No importa cuántas estrellas existan en esta galaxia: mi paz siempre empieza en tu voz y mi hogar eres tú."
+      },
+      {
+        glyph: "🥂 💫",
+        year: "2027 · ETERNIDAD",
+        title: "Nuestro universo",
+        text: "Gracias por cada abrazo, cada desvelo y cada mirada. Te elijo hoy, te elijo en este 2027 y te volvería a elegir en cada vida."
+      }
+    ];
+    let sIdx = 0;
+    const storyModal = document.getElementById("storyModal");
+    const storyDots = document.getElementById("storyDots");
+
+    function renderStory() {
+      const item = STORIES[sIdx];
+      document.getElementById("storyArt").innerHTML = `<div class="glyph">${item.glyph}</div><div class="year">${item.year}</div>`;
+      document.getElementById("storyTitle").textContent = item.title;
+      document.getElementById("storyText").textContent = item.text;
+      storyDots.innerHTML = STORIES.map((_, i) => `<span class="dot ${i === sIdx ? "active" : ""}"></span>`).join("");
+    }
+    renderStory();
+
+    document.getElementById("storyBtn").addEventListener("click", () => storyModal.classList.add("open"));
+    document.getElementById("prevStory").addEventListener("click", () => { sIdx = (sIdx - 1 + STORIES.length) % STORIES.length; renderStory(); });
+    document.getElementById("nextStory").addEventListener("click", () => { sIdx = (sIdx + 1) % STORIES.length; renderStory(); });
+    storyModal.addEventListener("pointerdown", (e) => { if (e.target === storyModal) storyModal.classList.remove("open"); });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      const t = clock.getElapsedTime();
+
+      world.rotation.y = t * 0.13 + rotY;
+      world.rotation.x = rotX;
+
+      const pulse = 1 + Math.pow(Math.max(0, Math.sin(t * 3.1)), 6) * 0.08;
+      heartGroup.scale.setScalar(pulse);
+      heartGroup.position.y = 3.25 + Math.sin(t * 1.4) * 0.14;
+      heartGroup.rotation.y = Math.sin(t * 0.45) * 0.28 + rotY * 0.35;
+
+      for (const m of miniHearts) {
+        const a = m.angle + t * m.speed;
+        m.sp.position.set(Math.cos(a) * m.rad, m.y + Math.sin(t * 2 + m.angle) * 0.22, Math.sin(a) * m.rad);
+      }
+
+      for (const l of labelSprites) {
+        const a = l.angle + t * 0.2;
+        l.sp.position.set(Math.cos(a) * l.rad, 0.38, Math.sin(a) * l.rad);
+        l.sp.quaternion.copy(camera.quaternion);
+      }
+
+      sky.rotation.y = t * 0.01;
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
